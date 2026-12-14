@@ -1,0 +1,47 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email == 'anamnetworks@gmail.com';
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)|application/pdf');
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Product images managed by Admin
+    match /products/{productId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidImageUpload();
+    }
+
+    // Support ticket attachments scoped to customer UID folder
+    match /tickets/{customerId}/{ticketId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == customerId || isAdmin());
+      allow write: if isSignedIn() && request.auth.uid == customerId && isValidImageUpload();
+    }
+
+    // Payment receipt uploads scoped to customer UID folder
+    match /receipts/{customerId}/{paymentId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == customerId || isAdmin());
+      allow write: if isSignedIn() && request.auth.uid == customerId && isValidImageUpload();
+    }
+
+    // Technician installation before/after photos scoped to technician UID folder
+    match /jobs/{technicianId}/{jobId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == technicianId || isAdmin());
+      allow write: if isSignedIn() && (request.auth.uid == technicianId || isAdmin()) && isValidImageUpload();
+    }
+  }
+}

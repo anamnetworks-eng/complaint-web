@@ -1,0 +1,6 @@
+{
+  "name": "Anam Networks Service Portal",
+  "description": "Full-stack service portal for Anam Networks fiber internet plans, CCTV site surveys and maintenance, networking hardware store, field dispatch, and GST billing in INR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

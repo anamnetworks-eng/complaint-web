@@ -1,0 +1,631 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Core identity, RBAC role, and account status for Customers, Technicians, and Admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "role": { "type": "string", "enum": ["customer", "technician", "admin"] },
+        "isActive": { "type": "boolean" },
+        "preferredLanguage": { "type": "string", "maxLength": 10 },
+        "specialization": { "type": "string", "maxLength": 120 },
+        "assignedZone": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["uid", "email", "displayName", "role", "isActive", "createdAt", "updatedAt"]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Admin-created pre-authorization record keyed by normalized email for technician or admin onboarding.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "role": { "type": "string", "enum": ["technician", "admin"] },
+        "specialization": { "type": "string", "maxLength": 120 },
+        "assignedZone": { "type": "string", "maxLength": 120 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["email", "displayName", "role", "isActive", "createdAt", "updatedAt", "createdBy"]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Customer contact, billing, GST, and KYC details.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 20 },
+        "alternatePhone": { "type": "string", "maxLength": 20 },
+        "companyName": { "type": "string", "maxLength": 160 },
+        "gstin": { "type": "string", "maxLength": 20 },
+        "customerCode": { "type": "string", "maxLength": 40 },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended", "pending"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["userId", "fullName", "email", "phone", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "Customer saved installation and delivery addresses.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 20 },
+        "line1": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "line2": { "type": "string", "maxLength": 200 },
+        "landmark": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "pincode": { "type": "string", "minLength": 6, "maxLength": 10, "pattern": "^[0-9]{6}$" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["customerId", "label", "recipientName", "phone", "line1", "city", "state", "pincode", "isDefault", "createdAt", "updatedAt"]
+    },
+    "ServiceArea": {
+      "title": "ServiceArea",
+      "description": "Serviceable PIN codes and zones for fiber broadband and CCTV operations.",
+      "type": "object",
+      "properties": {
+        "pincode": { "type": "string", "minLength": 6, "maxLength": 10, "pattern": "^[0-9]{6}$" },
+        "areaName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "fiberAvailable": { "type": "boolean" },
+        "cctvAvailable": { "type": "boolean" },
+        "estimatedInstallDays": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["pincode", "areaName", "city", "state", "fiberAvailable", "cctvAvailable", "estimatedInstallDays", "isActive", "createdAt", "updatedAt"]
+    },
+    "InternetPlan": {
+      "title": "InternetPlan",
+      "description": "Broadband and leased-line internet plans offered by Anam Networks.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "speedMbps": { "type": "number" },
+        "uploadSpeedMbps": { "type": "number" },
+        "monthlyPriceInr": { "type": "number" },
+        "installationFeeInr": { "type": "number" },
+        "fupLimitGb": { "type": "number" },
+        "postFupSpeedMbps": { "type": "number" },
+        "fupSummary": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "billingCycleDays": { "type": "number" },
+        "category": { "type": "string", "enum": ["home", "business", "enterprise"] },
+        "isAvailable": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "highlights": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["name", "code", "speedMbps", "monthlyPriceInr", "installationFeeInr", "fupSummary", "billingCycleDays", "category", "isAvailable", "createdAt", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Active or historical customer internet connection subscription.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "planId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planName": { "type": "string", "maxLength": 120 },
+        "speedMbps": { "type": "number" },
+        "monthlyPriceInr": { "type": "number" },
+        "installationAddress": { "type": "string", "maxLength": 300 },
+        "pppoeUsername": { "type": "string", "maxLength": 80 },
+        "ontSerialNumber": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending_activation", "active", "suspended", "expired", "cancelled"] },
+        "activationDate": { "type": "string", "maxLength": 40 },
+        "renewalDate": { "type": "string", "maxLength": 40 },
+        "amountDueInr": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["customerId", "planId", "planName", "monthlyPriceInr", "status", "amountDueInr", "createdAt", "updatedAt"]
+    },
+    "ConnectionRequest": {
+      "title": "ConnectionRequest",
+      "description": "New fiber or broadband internet connection request or serviceability enquiry.",
+      "type": "object",
+      "properties": {
+        "requestNumber": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "applicantName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 160 },
+        "planId": { "type": "string", "maxLength": 128 },
+        "planName": { "type": "string", "maxLength": 120 },
+        "addressText": { "type": "string", "minLength": 5, "maxLength": 350 },
+        "pincode": { "type": "string", "minLength": 6, "maxLength": 10, "pattern": "^[0-9]{6}$" },
+        "premisesType": { "type": "string", "enum": ["home", "apartment", "office", "commercial"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["new", "feasibility_check", "approved", "scheduled", "activated", "rejected"] },
+        "assignedTechnicianId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["applicantName", "phone", "addressText", "pincode", "premisesType", "status", "createdAt", "updatedAt"]
+    },
+    "CctvRequest": {
+      "title": "CctvRequest",
+      "description": "CCTV site survey, installation, repair, or AMC request.",
+      "type": "object",
+      "properties": {
+        "requestNumber": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "applicantName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 160 },
+        "serviceType": { "type": "string", "enum": ["site_survey", "new_installation", "repair", "amc"] },
+        "cameraCount": { "type": "number" },
+        "propertyType": { "type": "string", "enum": ["home", "shop", "office", "warehouse", "apartment"] },
+        "addressText": { "type": "string", "minLength": 5, "maxLength": 350 },
+        "pincode": { "type": "string", "minLength": 6, "maxLength": 10, "pattern": "^[0-9]{6}$" },
+        "preferredDate": { "type": "string", "maxLength": 40 },
+        "requirements": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["new", "survey_scheduled", "quoted", "approved", "in_progress", "completed", "cancelled"] },
+        "assignedTechnicianId": { "type": "string", "maxLength": 128 },
+        "estimatedQuoteInr": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["applicantName", "phone", "serviceType", "cameraCount", "propertyType", "addressText", "pincode", "status", "createdAt", "updatedAt"]
+    },
+    "Ticket": {
+      "title": "Ticket",
+      "description": "Customer support ticket for internet or CCTV troubleshooting.",
+      "type": "object",
+      "properties": {
+        "ticketNumber": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 20 },
+        "category": { "type": "string", "enum": ["internet_down", "slow_speed", "cctv_no_signal", "dvr_nvr_issue", "billing", "shifting", "other"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 2500 },
+        "serviceAddress": { "type": "string", "minLength": 5, "maxLength": 350 },
+        "attachmentUrls": { "type": "array" },
+        "status": { "type": "string", "enum": ["open", "assigned", "in_progress", "waiting_customer", "resolved", "closed"] },
+        "assignedTechnicianId": { "type": "string", "maxLength": 128 },
+        "assignedTechnicianName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["ticketNumber", "customerId", "customerName", "category", "priority", "subject", "description", "serviceAddress", "status", "createdAt", "updatedAt"]
+    },
+    "TicketMessage": {
+      "title": "TicketMessage",
+      "description": "Conversation messages and timeline entries on a support ticket.",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assignedTechnicianId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "senderRole": { "type": "string", "enum": ["customer", "technician", "admin", "system"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "attachmentUrl": { "type": "string", "maxLength": 600 },
+        "isStatusEvent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "customerId", "senderId", "senderName", "senderRole", "message", "isStatusEvent", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Scheduled customer visit for installation, survey, or repair.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 20 },
+        "serviceAddress": { "type": "string", "minLength": 5, "maxLength": 350 },
+        "purpose": { "type": "string", "enum": ["internet_install", "cctv_survey", "cctv_install", "support_visit"] },
+        "relatedRequestId": { "type": "string", "maxLength": 128 },
+        "technicianId": { "type": "string", "maxLength": 128 },
+        "technicianName": { "type": "string", "maxLength": 120 },
+        "scheduledDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "timeSlot": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["scheduled", "confirmed", "rescheduled", "completed", "cancelled"] },
+        "notes": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["customerId", "customerName", "serviceAddress", "purpose", "scheduledDate", "timeSlot", "status", "createdAt", "updatedAt"]
+    },
+    "TechnicianJob": {
+      "title": "TechnicianJob",
+      "description": "Field job assigned to a technician with materials, serial numbers, photos, and completion confirmation.",
+      "type": "object",
+      "properties": {
+        "jobNumber": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "jobType": { "type": "string", "enum": ["internet_install", "cctv_survey", "cctv_install", "cctv_repair", "ticket_visit"] },
+        "sourceRefId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerPhone": { "type": "string", "minLength": 7, "maxLength": 20 },
+        "serviceAddress": { "type": "string", "minLength": 5, "maxLength": 350 },
+        "technicianId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "technicianName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "scheduledDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Assigned", "Accepted", "On the Way", "Work Started", "Waiting for Material", "Completed", "Cancelled"] },
+        "workNotes": { "type": "string", "maxLength": 2500 },
+        "materialsUsed": { "type": "array" },
+        "deviceSerialNumbers": { "type": "array" },
+        "installationDetails": { "type": "string", "maxLength": 1500 },
+        "beforePhotoUrls": { "type": "array" },
+        "afterPhotoUrls": { "type": "array" },
+        "customerConfirmed": { "type": "boolean" },
+        "customerConfirmationNote": { "type": "string", "maxLength": 500 },
+        "confirmedAt": { "type": "string", "maxLength": 50 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["jobNumber", "jobType", "customerId", "customerName", "customerPhone", "serviceAddress", "technicianId", "technicianName", "status", "customerConfirmed", "createdAt", "updatedAt"]
+    },
+    "ProductCategory": {
+      "title": "ProductCategory",
+      "description": "Catalog category for CCTV, networking, cabling, storage, and accessories.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "displayOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "displayOrder", "isActive", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Networking and CCTV hardware SKU sold by Anam Networks.",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "categoryName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "shortDescription": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "priceInr": { "type": "number" },
+        "mrpInr": { "type": "number" },
+        "gstPercent": { "type": "number" },
+        "stockQty": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 30 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "visualType": { "type": "string", "maxLength": 40 },
+        "warrantyMonths": { "type": "number" },
+        "specs": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "draft", "out_of_stock", "discontinued"] },
+        "isFeatured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["sku", "name", "categoryId", "categoryName", "brand", "priceInr", "gstPercent", "stockQty", "lowStockThreshold", "status", "createdAt", "updatedAt"]
+    },
+    "InventoryTransaction": {
+      "title": "InventoryTransaction",
+      "description": "Audit trail of stock inward, sales deduction, technician usage, and manual adjustments.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "maxLength": 160 },
+        "sku": { "type": "string", "maxLength": 50 },
+        "changeQty": { "type": "number" },
+        "previousQty": { "type": "number" },
+        "newQty": { "type": "number" },
+        "reason": { "type": "string", "enum": ["initial_stock", "purchase_restock", "order_fulfilment", "technician_job", "adjustment", "return"] },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["productId", "productName", "changeQty", "previousQty", "newQty", "reason", "createdAt", "updatedAt", "createdBy"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "Persisted shopping cart per authenticated customer.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "items": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "items", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Hardware e-commerce order placed by a customer.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerPhone": { "type": "string", "minLength": 7, "maxLength": 20 },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "fulfilmentType": { "type": "string", "enum": ["delivery", "store_pickup"] },
+        "shippingAddress": { "type": "string", "maxLength": 350 },
+        "items": { "type": "array" },
+        "subtotalInr": { "type": "number" },
+        "gstTotalInr": { "type": "number" },
+        "deliveryFeeInr": { "type": "number" },
+        "totalInr": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "verification_pending", "paid", "refunded"] },
+        "fulfilmentStatus": { "type": "string", "enum": ["placed", "confirmed", "packed", "dispatched", "ready_for_pickup", "delivered", "cancelled"] },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["orderNumber", "customerId", "customerName", "customerPhone", "fulfilmentType", "items", "subtotalInr", "gstTotalInr", "totalInr", "paymentStatus", "fulfilmentStatus", "createdAt", "updatedAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Tax invoice with unique invoice number for orders, broadband plans, or CCTV installations.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string", "minLength": 4, "maxLength": 50 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 20 },
+        "customerGstin": { "type": "string", "maxLength": 20 },
+        "billingAddress": { "type": "string", "maxLength": 350 },
+        "sourceType": { "type": "string", "enum": ["order", "subscription", "cctv_service", "manual"] },
+        "sourceId": { "type": "string", "maxLength": 128 },
+        "lineItems": { "type": "array" },
+        "subtotalInr": { "type": "number" },
+        "gstTotalInr": { "type": "number" },
+        "totalInr": { "type": "number" },
+        "amountPaidInr": { "type": "number" },
+        "balanceDueInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["unpaid", "partial", "verification_pending", "paid", "void"] },
+        "issueDate": { "type": "string", "maxLength": 40 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["invoiceNumber", "customerId", "customerName", "sourceType", "lineItems", "subtotalInr", "gstTotalInr", "totalInr", "amountPaidInr", "balanceDueInr", "status", "issueDate", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Manual UPI/bank/cash or gateway payment submissions and admin verification status.",
+      "type": "object",
+      "properties": {
+        "paymentNumber": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "invoiceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "maxLength": 50 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "amountInr": { "type": "number" },
+        "method": { "type": "string", "enum": ["manual_upi", "bank_transfer", "cash", "gateway_future"] },
+        "upiReference": { "type": "string", "maxLength": 120 },
+        "receiptUrl": { "type": "string", "maxLength": 600 },
+        "payerNotes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending_verification", "verified", "rejected"] },
+        "verifiedBy": { "type": "string", "maxLength": 128 },
+        "verifiedAt": { "type": "string", "maxLength": 50 },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["paymentNumber", "customerId", "customerName", "invoiceId", "amountInr", "method", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app and push notification log per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "category": { "type": "string", "enum": ["order", "ticket", "job", "billing", "service", "system"] },
+        "linkPath": { "type": "string", "maxLength": 200 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["userId", "title", "body", "category", "isRead", "createdAt", "updatedAt"]
+    },
+    "Setting": {
+      "title": "Setting",
+      "description": "Company profile, GST, UPI/bank payment details, invoice terms, and integration flags.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "maxLength": 120 },
+        "domain": { "type": "string", "maxLength": 160 },
+        "gstNumber": { "type": "string", "maxLength": 20 },
+        "address": { "type": "string", "maxLength": 350 },
+        "supportPhone": { "type": "string", "maxLength": 30 },
+        "salesPhone": { "type": "string", "maxLength": 30 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "upiId": { "type": "string", "maxLength": 120 },
+        "upiPayeeName": { "type": "string", "maxLength": 120 },
+        "bankName": { "type": "string", "maxLength": 120 },
+        "bankAccountNumber": { "type": "string", "maxLength": 40 },
+        "bankIfsc": { "type": "string", "maxLength": 20 },
+        "bankBranch": { "type": "string", "maxLength": 120 },
+        "invoiceTerms": { "type": "string", "maxLength": 1500 },
+        "deliveryFeeInr": { "type": "number" },
+        "freeDeliveryAboveInr": { "type": "number" },
+        "paymentGatewayMode": { "type": "string", "maxLength": 60 },
+        "fcmEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["companyName", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative action log for compliance and tracking.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "actorRole": { "type": "string", "enum": ["admin", "technician", "system"] },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "entityType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorRole", "action", "entityType", "summary", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User role and account metadata indexed by Firebase Auth UID."
+    },
+    "/staffInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Pre-authorized technician or admin onboarding invites managed by Admin."
+    },
+    "/customerProfiles/{profileId}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Customer profile records owned by the matching userId."
+    },
+    "/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/Address" },
+      "description": "Saved customer addresses."
+    },
+    "/serviceAreas/{areaId}": {
+      "schema": { "$ref": "#/entities/ServiceArea" },
+      "description": "Publicly queryable fiber and CCTV serviceability zones."
+    },
+    "/internetPlans/{planId}": {
+      "schema": { "$ref": "#/entities/InternetPlan" },
+      "description": "Broadband plans catalog."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Customer broadband subscriptions."
+    },
+    "/connectionRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ConnectionRequest" },
+      "description": "Internet connection and serviceability requests."
+    },
+    "/cctvRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/CctvRequest" },
+      "description": "CCTV site survey, installation, repair, and AMC requests."
+    },
+    "/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/Ticket" },
+      "description": "Customer support tickets."
+    },
+    "/ticketMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/TicketMessage" },
+      "description": "Ticket replies and status history events."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Scheduled service appointments."
+    },
+    "/technicianJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/TechnicianJob" },
+      "description": "Field technician assignments."
+    },
+    "/productCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ProductCategory" },
+      "description": "E-commerce hardware categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Retail networking and CCTV hardware catalog."
+    },
+    "/inventoryTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/InventoryTransaction" },
+      "description": "Stock movement audit ledger."
+    },
+    "/carts/{cartId}": {
+      "schema": { "$ref": "#/entities/Cart" },
+      "description": "Per-customer shopping cart keyed by customer UID."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer retail orders."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "GST-compliant invoices."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Manual UPI/bank/cash and gateway payment records."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped notifications."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/Setting" },
+      "description": "Company profile, billing UPI/bank config, and integration settings."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Admin and technician audit trail."
+    }
+  }
+}
